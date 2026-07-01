@@ -1099,6 +1099,7 @@ mod tests {
                 active_decode_blocks: None,
                 active_prefill_tokens: None,
                 kv_used_blocks: Some(90),
+                host_kv_used_blocks: None,
             },
             Some(0.6),
         );
@@ -1118,6 +1119,7 @@ mod tests {
                 active_decode_blocks: None,
                 active_prefill_tokens: None,
                 kv_used_blocks: Some(90),
+                host_kv_used_blocks: None,
             },
             Some(0.6),
         );
@@ -1130,6 +1132,7 @@ mod tests {
                 active_decode_blocks: Some(10),
                 active_prefill_tokens: None,
                 kv_used_blocks: None,
+                host_kv_used_blocks: None,
             },
             Some(0.6),
         );
@@ -1142,6 +1145,7 @@ mod tests {
                 active_decode_blocks: None,
                 active_prefill_tokens: None,
                 kv_used_blocks: Some(10),
+                host_kv_used_blocks: None,
             },
             Some(0.6),
         );
@@ -1160,6 +1164,7 @@ mod tests {
                 active_decode_blocks: None,
                 active_prefill_tokens: None,
                 kv_used_blocks: Some(90),
+                host_kv_used_blocks: None,
             },
             Some(0.6),
         );
@@ -1172,6 +1177,7 @@ mod tests {
                 active_decode_blocks: None,
                 active_prefill_tokens: None,
                 kv_used_blocks: Some(10),
+                host_kv_used_blocks: None,
             },
             Some(0.6),
         );
@@ -1190,6 +1196,7 @@ mod tests {
                 active_decode_blocks: Some(90),
                 active_prefill_tokens: None,
                 kv_used_blocks: None,
+                host_kv_used_blocks: None,
             },
             Some(0.6),
         );
@@ -1202,6 +1209,7 @@ mod tests {
                 active_decode_blocks: Some(10),
                 active_prefill_tokens: None,
                 kv_used_blocks: None,
+                host_kv_used_blocks: None,
             },
             Some(0.6),
         );
@@ -1220,6 +1228,7 @@ mod tests {
                 active_decode_blocks: Some(90),
                 active_prefill_tokens: None,
                 kv_used_blocks: None,
+                host_kv_used_blocks: None,
             },
             Some(0.6),
         );
@@ -1232,6 +1241,7 @@ mod tests {
                 active_decode_blocks: Some(10),
                 active_prefill_tokens: None,
                 kv_used_blocks: Some(10),
+                host_kv_used_blocks: None,
             },
             Some(0.6),
         );
@@ -1270,6 +1280,7 @@ mod tests {
                 active_decode_blocks: Some(90),
                 active_prefill_tokens: None,
                 kv_used_blocks: Some(90),
+                host_kv_used_blocks: None,
             },
             Some(0.6),
         );
@@ -1288,6 +1299,7 @@ mod tests {
                 active_decode_blocks: Some(90),
                 active_prefill_tokens: None,
                 kv_used_blocks: Some(90),
+                host_kv_used_blocks: None,
             },
             Some(0.6),
         );

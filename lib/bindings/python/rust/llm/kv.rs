@@ -696,15 +696,17 @@ impl WorkerMetricsPublisher {
     /// * `dp_rank` - Data parallel rank of the worker (None defaults to 0)
     /// * `active_decode_blocks` - Scheduler-compatible active decode block count
     /// * `kv_used_blocks` - Authoritative total KV blocks currently in use
-    #[pyo3(signature = (dp_rank=None, active_decode_blocks=None, kv_used_blocks=None))]
+    /// * `host_kv_used_blocks` - Host (CPU RAM) KV blocks currently in use (HiCache)
+    #[pyo3(signature = (dp_rank=None, active_decode_blocks=None, kv_used_blocks=None, host_kv_used_blocks=None))]
     fn publish(
         &self,
         dp_rank: Option<u32>,
         active_decode_blocks: Option<u64>,
         kv_used_blocks: Option<u64>,
+        host_kv_used_blocks: Option<u64>,
     ) -> PyResult<()> {
         self.inner
-            .publish(dp_rank, active_decode_blocks, kv_used_blocks)
+            .publish(dp_rank, active_decode_blocks, kv_used_blocks, host_kv_used_blocks)
             .map_err(to_pyerr)
     }
 }

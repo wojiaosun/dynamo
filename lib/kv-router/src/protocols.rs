@@ -557,6 +557,11 @@ pub struct ActiveLoad {
     /// backend KV occupancy used by overload detection.
     #[serde(default)]
     pub kv_used_blocks: Option<u64>,
+    /// Host (CPU RAM) KV blocks currently in use, published by workers with
+    /// a host-side cache (e.g. SGLang HiCache). Used by tier-aware overload
+    /// detection. `None` or `0` when the worker has no host cache.
+    #[serde(default)]
+    pub host_kv_used_blocks: Option<u64>,
 }
 
 /// A [`LocalBlockHash`] is a hash computed from the token IDs, optional multimodal metadata,

@@ -220,8 +220,13 @@ class DynamoSglangPublisher:
                 active_decode_blocks, total_blocks = kv_metrics_block_values(
                     kv_metrics, self.server_args.page_size
                 )
+                # Host cache metrics (added for tiered routing); defaults to 0
+                # for backward compat with KvMetrics that lack host cache fields.
+                host_active = getattr(kv_metrics, "host_cache_active_blocks", 0)
                 self.metrics_publisher.publish(
-                    dp_rank, kv_used_blocks=active_decode_blocks
+                    dp_rank,
+                    kv_used_blocks=active_decode_blocks,
+                    host_kv_used_blocks=host_active,
                 )
                 dp_rank_str = str(dp_rank)
                 # Publish total blocks (always available in KvMetrics)

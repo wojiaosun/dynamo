@@ -320,11 +320,18 @@ class SglangLLMEngine(LLMEngine):
                 kv_used_blocks, kv_total_blocks = kv_metrics_block_values(
                     kv_metrics, self.server_args.page_size
                 )
+                # Host cache metrics — added for tiered-KV-routing busy
+                # detection. Uses getattr defaults for forward compatibility:
+                # older SGLang KvMetrics (without host_cache fields) return 0.
+                host_active = getattr(kv_metrics, "host_cache_active_blocks", 0)
+                host_total = getattr(kv_metrics, "host_cache_total_blocks", 0)
                 self._snapshot_publisher.publish(
                     dp_rank,
                     ComponentSnapshot(
                         kv_used_blocks=kv_used_blocks,
                         kv_total_blocks=kv_total_blocks,
+                        host_kv_used_blocks=host_active,
+                        host_kv_total_blocks=host_total,
                         gpu_cache_usage=kv_metrics.gpu_cache_usage_perc,
                         kv_cache_hit_rate=hit_rate,
                         dp_rank=dp_rank,
