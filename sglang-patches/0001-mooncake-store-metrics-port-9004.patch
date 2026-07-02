@@ -1,0 +1,13 @@
+diff --git a/python/sglang/srt/mem_cache/storage/mooncake_store/mooncake_store.py b/python/sglang/srt/mem_cache/storage/mooncake_store/mooncake_store.py
+index abc123..def456 100644
+--- a/python/sglang/srt/mem_cache/storage/mooncake_store/mooncake_store.py
++++ b/python/sglang/srt/mem_cache/storage/mooncake_store/mooncake_store.py
+@@ -222,7 +222,7 @@ class MooncakeStoreConfig:
+             device_name=extra_config.get("device_name", envs.MOONCAKE_DEVICE.default),
+             master_server_address=extra_config.get(
+                 "master_server_address", envs.MOONCAKE_MASTER.default
+-            master_metrics_port=extra_config.get(
++            ),
++            master_metrics_port=extra_config.get(
+                 "master_metrics_port", 9004
+             ),

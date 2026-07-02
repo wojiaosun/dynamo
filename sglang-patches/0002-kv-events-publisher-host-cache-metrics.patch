@@ -1,0 +1,27 @@
+# SGLang 0.5.13+ ONLY
+# 0.5.12 原生已支持 host_cache metrics（在 scheduler_metrics_mixin.py 中）
+# 此 patch 用于 0.5.13+，因 kv_events_publisher.py 未自带此功能
+#
+diff --git a/python/sglang/srt/managers/scheduler_components/kv_events_publisher.py b/python/sglang/srt/managers/scheduler_components/kv_events_publisher.py
+index abc123..def456 100644
+--- a/python/sglang/srt/managers/scheduler_components/kv_events_publisher.py
++++ b/python/sglang/srt/managers/scheduler_components/kv_events_publisher.py
+@@ -17,6 +17,7 @@
++import os
+ import json
+ import logging
+ import zmq
+@@ -82,6 +83,12 @@ class SchedulerKvEventsPublisher:
+         kv_metrics.gpu_prefix_cache_hit_rate = self.get_stats().cache_hit_rate
+         kv_metrics.data_parallel_rank = (
+             self.ps.dp_rank if self.ps.dp_rank is not None else 0
++        )
++
++        if os.environ.get('DYN_HOST_CACHE_METRICS') == '1':
++            host_total = self.get_stats().hicache_host_total_tokens
++            if host_total > 0:
++                setattr(kv_metrics, "host_cache_active_blocks", self.get_stats().hicache_host_used_tokens)
++                setattr(kv_metrics, "host_cache_total_blocks", host_total)
+
+         if not self.send_metrics_from_scheduler.closed:
+             self.send_metrics_from_scheduler.send_pyobj(kv_metrics)
