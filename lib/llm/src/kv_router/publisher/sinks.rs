@@ -8,7 +8,7 @@ use anyhow::Result;
 
 use dynamo_kv_router::RouterEventSink;
 use dynamo_kv_router::indexer::LocalKvIndexer;
-use dynamo_kv_router::protocols::{KvCacheEvent, RouterEvent, StorageTier};
+use dynamo_kv_router::protocols::{KvCacheEvent, KvCacheEventData, RouterEvent, StorageTier};
 use dynamo_runtime::transports::event_plane::EventPublisher;
 use dynamo_runtime::transports::nats::NatsQueue;
 
@@ -38,6 +38,17 @@ pub(super) async fn emit<P: RouterEventSink>(
     event: KvCacheEvent,
 ) {
     let router_event = RouterEvent::with_storage_tier(worker_id, event, storage_tier);
+    let block_count = match &router_event.event.data {
+        KvCacheEventData::Stored(d) => d.blocks.len(),
+        KvCacheEventData::Removed(d) => d.block_hashes.len(),
+        KvCacheEventData::Cleared => 0,
+    };
+    tracing::warn!(
+        "EMIT: worker={}, tier={:?}, event_id={}, dp={}, is_stored={}, blocks={}",
+        worker_id, storage_tier, router_event.event.event_id, router_event.event.dp_rank,
+        matches!(router_event.event.data, KvCacheEventData::Stored(_)),
+        block_count,
+    );
     if let Some(indexer) = local_indexer
         && let Err(e) = indexer.apply_event_with_buffer(router_event.clone()).await
     {

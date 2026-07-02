@@ -81,6 +81,12 @@ impl BatchingState {
         if !self.has_pending() {
             return;
         }
+        tracing::warn!(
+            "FLUSH: worker={}, tier={:?}, pending_removed={}, pending_stored_blocks={}",
+            worker_id, self.last_storage_tier,
+            self.pending_removed.as_ref().map(|r| r.block_hashes.len()).unwrap_or(0),
+            self.pending_stored.as_ref().map(|s| s.blocks.len()).unwrap_or(0),
+        );
         let dp_rank = self.last_dp_rank;
         let mut emitted = false;
         if let Some(data) = self.pending_removed.take()

@@ -176,6 +176,7 @@ pub struct ComponentGauges {
     total_blocks: prometheus::IntGaugeVec,
     gpu_cache_usage_percent: prometheus::GaugeVec,
     kv_cache_hit_rate: prometheus::GaugeVec,
+    host_cache_usage_percent: prometheus::GaugeVec,
 }
 
 impl ComponentGauges {
@@ -220,6 +221,10 @@ impl ComponentGauges {
             "kv_cache_hit_rate",
             "Prefix cache hit rate (0.0-1.0). Portable across engines.",
         )?;
+        let host_cache_usage_percent = build_f64(
+            "host_cache_usage_percent",
+            "Host (CPU RAM) cache usage as a percentage (0.0-1.0). Requires HiCache.",
+        )?;
         for &rank in dp_ranks {
             let r = rank.to_string();
             total_blocks.with_label_values(&[&r]).set(0);
@@ -229,6 +234,7 @@ impl ComponentGauges {
             total_blocks,
             gpu_cache_usage_percent,
             kv_cache_hit_rate,
+            host_cache_usage_percent,
         })
     }
 
@@ -250,6 +256,15 @@ impl ComponentGauges {
             self.kv_cache_hit_rate
                 .with_label_values(&[&rank])
                 .set(hr as f64);
+        }
+        // Host cache usage ratio: host_used / host_total. Only update when
+        // host cache is present (total > 0). Avoids division by zero and
+        // keeps the gauge at its initial zero for non-host-cache engines.
+        if snap.host_kv_total_blocks > 0 {
+            let ratio = snap.host_kv_used_blocks as f64 / snap.host_kv_total_blocks as f64;
+            self.host_cache_usage_percent
+                .with_label_values(&[&rank])
+                .set(ratio);
         }
     }
 }

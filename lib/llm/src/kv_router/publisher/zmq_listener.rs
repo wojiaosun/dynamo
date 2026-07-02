@@ -96,13 +96,20 @@ pub(super) async fn start_zmq_listener(
                     continue;
                 };
 
-                tracing::trace!(
-                    "ZMQ listener on {} received batch with {} events (engine_seq={}, dp_rank={})",
-                    zmq_endpoint,
-                    batch.events.len(),
-                    engine_seq,
-                    batch.data_parallel_rank.unwrap_or(0)
-                );
+                {
+                    let medium_types: Vec<&str> = batch.events.iter().map(|e| e.event_type_label()).collect();
+                    let mut gpu = 0; let mut cpu = 0; let mut other = 0;
+                    for &t in &medium_types {
+                        if t.contains("GPU") || t == "stored" { gpu += 1; }
+                        else if t.contains("CPU") { cpu += 1; }
+                        else { other += 1; }
+                    }
+                    tracing::warn!(
+                        "ZMQ_LISTENER: {} events from {}, GPU={}, CPU={}, other={}, types={:?}",
+                        batch.events.len(), zmq_endpoint, gpu, cpu, other,
+                        medium_types.iter().take(5).collect::<Vec<_>>(),
+                    );
+                }
 
                 let dp_rank = batch.data_parallel_rank.unwrap_or(0).cast_unsigned();
                 for raw_event in batch.events {

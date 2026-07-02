@@ -161,23 +161,32 @@ impl ZmqPubTransport {
 impl EventTransportTx for ZmqPubTransport {
     async fn publish(&self, _subject: &str, envelope_bytes: Bytes) -> Result<()> {
         let codec = MsgpackCodec;
+        let payload_len = envelope_bytes.len();
         let envelope = codec.decode_envelope(&envelope_bytes)?;
 
-        let frame = Frame::new(envelope_bytes);
+        let payload = Frame::new(envelope_bytes.clone());
+        let topic_bytes = self.topic.as_bytes();
         let frames = vec![
-            self.topic.as_bytes().to_vec(),
+            topic_bytes.to_vec(),
             envelope.publisher_id.to_be_bytes().to_vec(),
             envelope.sequence.to_be_bytes().to_vec(),
-            frame.encode().to_vec(),
+            payload.encode().to_vec(),
         ];
 
-        self.socket
-            .lock()
-            .await
-            .send(Multipart::from(frames))
-            .await?;
+        let total_size: usize = frames.iter().map(|f| f.len()).sum();
+        let send_result = self.socket.lock().await.send(Multipart::from(frames)).await;
 
-        Ok(())
+        tracing::warn!(
+            "ZMQ_PUB: topic={:?}, seq={}, payload_size={}, total_frames={}, total_bytes={}, send_ok={}",
+            std::str::from_utf8(topic_bytes).unwrap_or("?"),
+            envelope.sequence,
+            envelope_bytes.len(),
+            4,
+            total_size,
+            send_result.is_ok(),
+        );
+
+        send_result.map_err(|e| anyhow::anyhow!("{}", e))
     }
 
     fn kind(&self) -> EventTransportKind {
@@ -308,10 +317,9 @@ impl ZmqSubTransport {
                 }
                 let sequence = u64::from_be_bytes(sequence_bytes.as_slice().try_into().unwrap());
 
-                tracing::trace!(
-                    publisher_id = publisher_id,
-                    sequence = sequence,
-                    "Socket pump received ZMQ message"
+                tracing::warn!(
+                    "ZMQ_SUB_PUMP: topic_len={}, pub_id={}, seq={}, frame3_size={}, n_frames={}",
+                    frames[0].len(), publisher_id, sequence, frames[3].len(), frames.len(),
                 );
 
                 let frame_bytes = Bytes::from(frames[3].clone());

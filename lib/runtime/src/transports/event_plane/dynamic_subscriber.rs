@@ -239,7 +239,7 @@ impl DynamicSubscriber {
                                     // Consumer is behind; drop to bound memory.
                                     // Best-effort plane — a stale estimate
                                     // self-corrects on subsequent events.
-                                    tracing::trace!(endpoint = %endpoint, "Event subscriber channel full; dropping event");
+                                    tracing::warn!(endpoint = %endpoint, "Event subscriber channel full; dropping event");
                                 }
                                 Err(mpsc::error::TrySendError::Closed(_)) => {
                                     tracing::warn!(endpoint = %endpoint, "Event channel closed, stopping endpoint stream");

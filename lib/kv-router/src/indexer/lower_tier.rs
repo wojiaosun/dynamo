@@ -737,10 +737,16 @@ fn advance_single_worker(
     final_states: &mut FinalStates,
 ) {
     while *cur_pos < next_breakpoint {
-        let Some(edge) = index.edges.get(&TransitionKey {
+        let key = TransitionKey {
             parent_hash: *cur_hash,
             local_hash: local_hashes[*cur_pos],
-        }) else {
+        };
+        tracing::warn!(
+            "LT_ADVANCE: worker={:?}, pos={}, cur_hash={:?}, query_hash={:?}, key_exists={}",
+            worker, *cur_pos, *cur_hash, local_hashes[*cur_pos],
+            index.edges.contains_key(&key),
+        );
+        let Some(edge) = index.edges.get(&key) else {
             final_states.insert(worker, (*cur_pos, *cur_hash));
             return;
         };

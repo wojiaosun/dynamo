@@ -216,6 +216,13 @@ pub fn query_lower_tiers(
             }
         }
 
+        tracing::warn!(
+            "LT_QUERY: tier={:?}, n_continuations={}, root_workers={:?}",
+            storage_tier,
+            continuations.len(),
+            continuations.keys().collect::<Vec<_>>(),
+        );
+
         let tier_matches = indexer
             .backend()
             .query_match_details(sequence, &continuations);

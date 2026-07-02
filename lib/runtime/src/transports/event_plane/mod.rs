@@ -727,6 +727,10 @@ impl EventSubscriber {
                             if envelope.topic == topic_filter {
                                 Some(Ok(envelope))
                             } else {
+                                tracing::warn!(
+                                    "EVENT_DROPPED_BY_TOPIC_FILTER: envelope.topic={:?}, filter={:?}, seq={}",
+                                    envelope.topic, topic_filter, envelope.sequence,
+                                );
                                 None
                             }
                         }

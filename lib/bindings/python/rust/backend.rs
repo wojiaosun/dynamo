@@ -1493,6 +1493,8 @@ impl PySnapshotPublisher {
         let snap = ComponentSnapshot {
             kv_used_blocks,
             kv_total_blocks,
+            host_kv_used_blocks: 0,
+            host_kv_total_blocks: 0,
             gpu_cache_usage,
             kv_cache_hit_rate,
             dp_rank,
